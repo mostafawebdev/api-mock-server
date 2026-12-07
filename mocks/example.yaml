@@ -1,0 +1,62 @@
+# A small invoicing API, invented for the demo.
+port: 4010
+latency:
+  min: 40
+  max: 180
+errorRate: 0.02
+
+routes:
+  - method: GET
+    path: /api/invoices
+    body:
+      data:
+        - id: "1042"
+          client: Northwind Labs
+          total: 4200
+          currency: USD
+          status: sent
+        - id: "1043"
+          client: Fieldnote
+          total: 1150
+          currency: USD
+          status: draft
+      meta:
+        page: 1
+        perPage: 20
+
+  - method: GET
+    path: /api/invoices/:id
+    body:
+      id: ":id"
+      client: Northwind Labs
+      total: 4200
+      currency: USD
+      status: sent
+      lines:
+        - description: Discovery workshop
+          hours: 8
+        - description: Implementation
+          hours: 24
+
+  - method: POST
+    path: /api/invoices
+    status: 201
+    body:
+      id: "1044"
+      created: true
+
+  - method: DELETE
+    path: /api/invoices/:id
+    status: 204
+    body: null
+
+  # Deliberately unreliable, to exercise the client's retry path.
+  - method: GET
+    path: /api/reports/monthly
+    status: 200
+    errorRate: 0.5
+    errorStatus: 503
+    body:
+      month: "2026-11"
+      revenue: 128400
+      invoices: 47
